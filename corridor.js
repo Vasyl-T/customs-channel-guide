@@ -1,0 +1,344 @@
+const CALC_URL = 'https://vasyl-t.github.io/customs_calculator_md-1/'; // ← вставте посилання на ваш калькулятор розмитнення
+const R = {air:1000, land:500, kg:50, vatLow:50, top:10000, beer:5, wine:2, spirits:1, cig:200, cigar:50, tob:250};
+
+const ACTS = {
+  mku: ['Митний кодекс України (ст. 371–378)', 'https://zakon.rada.gov.ua/laws/show/4495-17#Text'],
+  p434: ['Постанова КМУ від 21.05.2012 № 434 (ввезення харчових продуктів)', 'https://zakon.rada.gov.ua/rada/show/434-2012-%D0%BF#Text'],
+  p458: ['Постанова КМУ від 23.05.2012 № 458 (ввезення лікарських засобів)', 'https://zakon.rada.gov.ua/laws/show/458-2012-%D0%BF/ed20250101#Text'],
+  p203: ['Постанова КМУ від 27.02.2019 № 203 (переміщення валютних цінностей)', 'https://zakon.rada.gov.ua/laws/show/203-2019-%D0%BF#Text'],
+  p468: ['Постанова КМУ від 28.05.2012 № 468 (перелік заборонених до вивезення товарів)', 'https://zakon.rada.gov.ua/laws/show/468-2012-%D0%BF#Text'],
+  p448: ['Постанова КМУ від 21.05.2012 № 448 (дорогоцінні метали та культурні цінності)', 'https://zakon.rada.gov.ua/laws/show/448-2012-%D0%BF#Text']
+};
+
+const LINKS = {
+  'Товарів понад 10 000 €': [ACTS.mku],
+  'Повторний в’їзд менш ніж за добу': [ACTS.mku],
+  'Понад 50 € за умов 24/72 години': [ACTS.mku],
+  'Алкоголь і тютюн до 18 років': [ACTS.mku],
+  'Алкоголь і тютюн після виїзду менш ніж на 24 год': [ACTS.mku],
+  'Алкоголь або тютюн понад норму': [ACTS.mku],
+  'Харчові продукти понад норму': [ACTS.p434, ACTS.mku],
+  'Ліки понад норму або наркотичні': [ACTS.p458],
+  'Зброя та боєприпаси': [['Як отримати дозвіл на переміщення зброї (Дія)', 'https://guide.diia.gov.ua/view/dozvil-na-perevezennia-cherez-mytnyi-kordon-ukrainy-vohnepalnoi-zbroi-boiovykh-prypasiv-do-nei-osnovnykh-chastyn-zbroi-pnevmatyc-7ee89685-e553-47eb-93dd-4570f313089c']],
+  'Домашня тварина': [ACTS.mku],
+  'Готівка від 10 000 €': [
+    ACTS.p203,
+    ['Правила переміщення валюти громадянами (НБУ)', 'https://bank.gov.ua/ua/markets/liberalization/export-cash-abroad'],
+    ['Бланк декларації валютних цінностей (файл .doc)', 'https://zakon.rada.gov.ua/laws/file/text/71/f482396n26.doc']
+  ],
+  'Цінні папери й платіжні документи понад поріг': [ACTS.mku],
+  'Товари з обмеженнями': [['Перелік товарів з обмеженнями та заборонами (Держмитслужба)', 'https://customs.gov.ua/en/tovari-shchodo-iakikh-diiut-obmezhennia']],
+  'Товари з переліку заборонених до вивезення': [
+    ACTS.p468,
+    ACTS.mku,
+    ['Перелік товарів з обмеженнями та заборонами (Держмитслужба)', 'https://customs.gov.ua/en/tovari-shchodo-iakikh-diiut-obmezhennia']
+  ],
+  'Дорогоцінні метали, каміння чи вироби з них': [ACTS.p448],
+  'Культурні цінності': [ACTS.p448, ACTS.mku]
+};
+
+const EU_LINKS = [
+  ['Словаччина: заборони й обмеження (Фінансова адміністрація)', 'https://www.financnasprava.sk/sk/obcania/clo/zakazy-a-obmedzenia#DovozRastlinnehoTovaruUA'],
+  ['Угорщина: правила для мандрівників (NAV)', 'https://nav.gov.hu/vam/utazas'],
+  ['Румунія: в’їзд із країни поза ЄС (Митна служба)', 'https://www.customs.ro/calatori/intrarea-in-romania-dintr-un-stat-neunional'],
+  ['Польща: товари, які ввозять мандрівники (Податковий портал)', 'https://podatki-arch.mf.gov.pl/clo/informacja-dla-osob-fizycznych/towary-przywozone-przez-podroznych-zwolnione-z-oplat/']
+];
+const c = x => Math.round((+x || 0) * 100); // гроші в центах: межа 9999,99 / 10000 важлива
+
+function evaluate(a){
+  if (a.out) return evaluateExit(a);
+  const items = [], add = (t, m, d) => items.push({t, m, d});
+  let calc = false;
+  const v = c(a.val), lowVat = a.lt24abroad || a.last !== 'never';
+  // повторність в’їзду й умови 24/72 діють лише в межах порогів (500 €/50 кг, авіа 1000 €)
+  const within = a.air ? v <= c(R.air) : (v <= c(R.land) && a.kg <= R.kg);
+  if (v > c(R.top)) add('red', 'Товарів понад 10 000 €', 'Декларування за порядком для підприємств (ст. 374 ч. 4 МКУ). Калькулятор громадян тут не застосовується.');
+  else if (v > 0 && within && a.last === 'lt24') { calc = true; add('red', 'Повторний в’їзд менш ніж за добу', 'Письмове декларування, мито 10% і ПДВ на повну вартість товарів (ст. 374 ч. 2 МКУ).'); }
+  else if (v > 0 && within && !a.air && lowVat && v > c(R.vatLow)) {
+    calc = true;
+    add('red', 'Понад 50 € за умов 24/72 години', 'Через перебування за кордоном менше 24 год або в’їзд протягом 72 год поріг для ПДВ становить 50 € (п. 191.2.3 ПКУ). Потрібне письмове декларування.');
+  }
+  else if (!within) {
+    calc = true;
+    add('red', 'Перевищено поріг для товарів: ' + (a.kg > R.kg && !a.air ? R.kg + ' кг' : (a.air ? R.air : R.land) + ' €'),
+      'Потрібне письмове декларування. Оподатковується лише частина понад поріг; повторність в’їзду й умови 24/72 години тут не впливають.');
+  }
+  const any = a.beer + a.wine + a.spirits + a.cig + a.cigar + a.tob > 0;
+  if (any) {
+    const kinds = [a.cig, a.cigar, a.tob].filter(x => x > 0).length;
+    if (!a.adult) add('ban', 'Алкоголь і тютюн до 18 років', 'Ввезення особами до 18 років не допускається (ст. 376 МКУ).');
+    else if (a.lt24abroad) add('red', 'Алкоголь і тютюн після виїзду менш ніж на 24 год', 'У такому разі вони оподатковуються за будь-якої кількості (ст. 376 ч. 3 МКУ). Акциз розраховує митниця.');
+    else if (a.beer > R.beer || a.wine > R.wine || a.spirits > R.spirits || a.cig > R.cig || a.cigar > R.cigar || a.tob > R.tob || kinds > 1)
+      add('red', 'Алкоголь або тютюн понад норму', 'Норма на особу: 5 л пива, 2 л вина, 1 л міцних; 200 сигарет, або 50 сигар, або 250 г тютюну. Понад норму є письмове декларування й акциз.');
+  }
+  if (a.food === 'over') add('ban', 'Харчові продукти понад норму', 'Не допускається (ст. 378 МКУ, постанова КМУ № 434): до 200 € на особу, до 2 кг або однієї упаковки кожного найменування.');
+  if (a.med === 'over') add('red', 'Ліки понад норму або наркотичні', 'Потрібен рецепт або довідка на ваше ім’я з підписом і особистою печаткою лікаря. Наркотичні й психотропні лише за рецептом (постанова КМУ № 458). Радимо уточнити в митниці.');
+  if (a.gun) add('red', 'Зброя та боєприпаси', 'Обов’язкове письмове декларування за будь-якого способу й напрямку. Потрібен дозвіл: для громадян України від МВС або Національної поліції, для іноземців лише від МВС. Зброя армійських зразків сюди не належить, її порядок уточніть у митниці.');
+  if (a.pet) add('red', 'Домашня тварина', 'Обов’язкове письмове декларування й ветеринарний контроль (ст. 375 МКУ). Вимоги до ветеринарних документів дивіться за посиланням нижче.');
+  if (c(a.cash) >= c(R.top)) add('red', 'Готівка від 10 000 €', 'Письмова декларація за формою постанови КМУ № 203 і документи, що посвідчують особу.' + (c(a.cash) > c(R.top) ? ' Підтвердження зняття готівки й обміну потрібне на суму понад 10 000 €: ' + ((c(a.cash) - c(R.top)) / 100).toFixed(2) + ' €.' : ''));
+  if (c(a.sec) > c(a.air ? R.air : R.land)) add('red', 'Цінні папери й платіжні документи понад поріг', 'Потрібне письмове декларування (ст. 374 МКУ).');
+  if (a.other) add('red', 'Товари з обмеженнями', 'Потрібні дозволи, ліцензії чи свідоцтва. Перелік кодів і документів публікує Держмитслужба: «Товари, щодо яких діють обмеження».');
+  return {level: items.length ? 'red' : 'green', items, calc};
+}
+
+function evaluateExit(a){
+  const items = [], add = (t, m, d) => items.push({t, m, d});
+  if (c(a.val) > c(R.top)) add('red', 'Товарів понад 10 000 €', 'Письмове декларування за порядком для підприємств (ст. 371 ч. 3 МКУ). Для переїзду на постійне проживання, спадщини, тимчасового вивезення чи призів діє порядок для громадян (ч. 4).');
+  if (a.banList) add('ban', 'Товари з переліку заборонених до вивезення', 'Не допускається незалежно від вартості (ст. 373 ч. 1 МКУ, постанова КМУ № 468). Виняток для медичних засобів: особисті речі в ручній поклажі чи супроводжуваному багажі.');
+  if (a.alcOut && !a.adult) add('ban', 'Алкоголь і тютюн до 18 років', 'Вивезення особами до 18 років не допускається (ст. 373 ч. 4 МКУ).');
+  if (a.metals) add('red', 'Дорогоцінні метали, каміння чи вироби з них', 'Необроблені й напівоброблені метали та брухт заборонені до вивезення. Для виробів і особистих прикрас радимо уточнити в митниці. З метою продажу чи передачі: до 10 000 € усне декларування, понад 10 000 € режим експорту (постанова КМУ № 448).');
+  if (a.culture) add('red', 'Культурні цінності', 'Потрібні свідоцтво на право вивезення й письмове декларування незалежно від вартості (ст. 371–372 МКУ, постанова КМУ № 448).');
+  if (c(a.cash) >= c(R.top)) add('red', 'Готівка від 10 000 €', 'Письмова декларація за формою постанови КМУ № 203 і документи, що посвідчують особу.' + (c(a.cash) > c(R.top) ? ' Підтвердження зняття готівки й обміну потрібне на суму понад 10 000 €: ' + ((c(a.cash) - c(R.top)) / 100).toFixed(2) + ' €.' : ''));
+  if (a.gun) add('red', 'Зброя та боєприпаси', 'Обов’язкове письмове декларування за будь-якого способу й напрямку. Потрібен дозвіл: для громадян України від МВС або Національної поліції, для іноземців лише від МВС.');
+  if (a.pet) add('red', 'Домашня тварина', 'Домашні тварини підлягають декларуванню. Підготуйте ветеринарні документи й заздалегідь уточніть вимоги країни призначення.');
+  if (a.other) add('red', 'Товари з обмеженнями', 'Потрібні дозволи, ліцензії чи свідоцтва. Перелік кодів і документів публікує Держмитслужба: «Товари, щодо яких діють заборони й обмеження», з окремими переліками для вивезення.');
+  if (a.euFood) add('info', 'Продукти харчування в ЄС', 'М’ясо, молоко та вироби з них ввозити в ЄС заборонено. Виняток: сухе молоко для немовлят, дитяче харчування та спеціальні продукти, потрібні з медичних причин: до 2 кг на особу, у цілій заводській упаковці. Риба: до 20 кг на особу (свіжа випотрошена), ікра осетрових до 125 г. Мед, живі устриці, равлики й інші продукти тваринного походження: до 2 кг на особу. Хліб, печиво, цукерки й шоколад без м’ясної начинки не обмежуються. Заборонене доведеться здати на утилізацію, а за неповідомлення можливі штраф чи кримінальна відповідальність. За матеріалами Фінансової адміністрації Словаччини; у країні призначення уточніть деталі.');
+  if (a.euPlants) add('info', 'Рослини та рослинна продукція в ЄС', 'Рослини й рослинна продукція, як правило, мають супроводжуватися фітосанітарним сертифікатом країни походження й підлягають фітосанітарному контролю. Без сертифіката дозволено лише ананаси, кокоси, дуріани, банани та фініки. Винятки для малих кількостей уточніть у фітосанітарній службі країни призначення.');
+  if (a.pet) add('info', 'Тварина: вимоги ЄС', 'Для собак, котів і тхорів потрібні: мікрочип, чинне щеплення від сказу (на момент щеплення не молодше 12 тижнів), ветеринарний сертифікат для некомерційного переміщення, письмова заява власника та тест на антитіла до сказу (не менше 0,5 МО/мл; кров беруть не раніше ніж через 30 днів після щеплення й не пізніше ніж за 3 місяці до поїздки). Не більше 5 тварин, в’їзд лише через визначені пункти. Бездомних тварин і тварин із притулків не пропускають. За матеріалами Словаччини; у країні призначення уточніть.');
+  if (c(a.cash) >= c(R.top)) add('info', 'Готівка від 10 000 € і ЄС', 'За регламентом ЄС 2018/1672 готівку від 10 000 € (чи еквівалент) також потрібно задекларувати митним органам країни ЄС, через яку ви в’їжджаєте.');
+  if (a.alcOut || c(a.val) >= c(300)) add('info', 'Алкоголь, тютюн і товари: норми ЄС', 'При ввезенні в ЄС з країн поза Союзом (за матеріалами Польщі, Угорщини й Румунії) без мита й податків: товари до 300 € (сухопутний кордон) або 430 € (авіа й море); алкоголь (з 17 років): до 4 л вина, 16 л пива та 1 л міцних напоїв понад 22% або 2 л до 22% (можна комбінувати, сума часток не більше 100%); тютюн (з 17 років) на сухопутному кордоні: 40 сигарет, або 20 сигарил, або 10 сигар, або 50 г тютюну (у літаку: 200 / 100 / 50 / 250 г); пальне: стандартний бак і до 10 л у каністрі. Для мешканців прикордонної зони норми менші. Ввезення має бути разовим і не вказувати на торгівлю.');
+  return {level: items.some(i => i.t !== 'info') ? 'red' : 'green', items, calc: false};
+}
+
+const f = document.getElementById('f');
+const num = n => parseFloat(f.elements[n].value) || 0;
+function read(){
+  return {air: f.port.value === 'air', lt24abroad: f.abroad.value === '0', last: f.old72.value === '1' ? 'never' : (f.day.value === '1' ? 'lt24' : 'lt72'),
+    val: num('val'), kg: num('kg'), adult: f.adult.value === '1',
+    beer: num('beer'), wine: num('wine'), spirits: num('spirits'), cig: num('cig'), cigar: num('cigar'), tob: num('tob'),
+    food: f.food.value, med: f.med.value, cash: num('cash'), sec: num('sec'), pet: f.pet.checked, gun: f.gun.checked, other: f.other.checked,
+    out: f.dir.value === 'out', alcOut: f.alcOut.checked, culture: f.culture.checked, metals: f.metals.checked, banList: f.banList.checked, euFood: f.euFood.checked, euPlants: f.euPlants.checked};
+}
+const esc = s => s.replace(/[&<>]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[ch]));
+function render(){
+  document.body.classList.toggle('exit', f.dir.value === 'out');
+  const A = f.old72.value === '0' && f.day.value === '1';
+  document.getElementById('d24').hidden = f.old72.value === '1';
+  if (A) f.abroad.value = '0'; // повторний в’їзд за добу означає, що за кордоном були менше 24 год
+  f.querySelectorAll('input[name="abroad"]').forEach(i => i.disabled = A);
+  const a = read(), r = evaluate(a), red = r.level === 'red';
+  document.body.classList.toggle('red', red);
+  document.getElementById('vt').textContent = red ? 'Червоний коридор' : 'Зелений коридор';
+  document.getElementById('vs').textContent = red ? 'Потрібне письмове декларування' : 'Усе в межах норм';
+  let h = '';
+  if (!red) h = '<div class="ok">Ви можете обрати зелений коридор. Це ваше усне декларування: товари не підлягають письмовому декларуванню й оподаткуванню.</div>';
+  else {
+    h = '<h2>Чому червоний</h2>' + r.items.filter(i => i.t !== 'info').map(i => {
+      const links = (LINKS[i.m] || []).slice();
+      if (i.m.startsWith('Перевищено поріг для товарів:')) links.unshift(ACTS.mku);
+      return '<div class="it ' + i.t + '">' + (i.t === 'ban' ? '<span class="tag">Не допускається</span>' : '') + '<b>' + esc(i.m) + '</b><p>' + esc(i.d) + '</p>' + (i.m === 'Домашня тварина' ? '<p><a href="https://dpss.gov.ua/mizhnarodne-spivrobitnictv/veterinariya-ta-bezpechnist/vimogi-do-nekomercijnogo-peremishchennya-tvarin" target="_blank" rel="noopener noreferrer">Вимоги Держпродспоживслужби до переміщення тварин</a></p>' : '') + links.map(l => '<p><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + '</a></p>').join('') + '</div>';
+    }).join('');
+    if (r.calc) {
+      const q = new URLSearchParams({entry: a.air ? 'air' : 'land', value: a.val, weight: a.kg, lt24abroad: a.lt24abroad ? 1 : 0, last: a.last});
+      h += '<a class="btn" href="' + CALC_URL + '?' + q + '">Розрахувати мито й ПДВ</a>';
+    }
+  }
+  const notes = r.items.filter(i => i.t === 'info');
+  if (notes.length) h += '<h2>До уваги в ЄС</h2>' + notes.map(i => '<div class="it info"><b>' + esc(i.m) + '</b><p>' + esc(i.d) + '</p></div>').join('') + '<div class="it info"><b>Офіційні сторінки митних служб країн ЄС</b>' + EU_LINKS.map(l => '<p><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + '</a></p>').join('') + '</div>';
+  document.getElementById('res').innerHTML = h;
+  applyLang();
+}
+// ===== Мови: єдине джерело правил і текстів =====
+// Українські тексти в коді є джерелом; DICT містить переклади за ключем «український текст».
+// Щоб додати мову (наприклад, pl), додайте блок DICT.pl і кнопку в .lang.
+const DICT = {
+ "en": {
+  "Який коридор обрати?": "Which channel should I choose?",
+  "Зелений коридор": "Green channel",
+  "Усе в межах норм": "All within allowed limits",
+  "Відповідайте на питання, а підсумок зверху оновлюється одразу. Заповнюйте лише те, що везете.": "Answer the questions and the summary at the top updates instantly. Fill in only what you are carrying.",
+  "Напрямок": "Direction",
+  "В’їзд в Україну": "Entering Ukraine",
+  "Виїзд з України": "Leaving Ukraine",
+  "Поїздка (в’їзд в Україну)": "Trip (entering Ukraine)",
+  "Пункт пропуску": "Border crossing point",
+  "Автомобільний, залізничний, водний або піший": "Road, rail, water or on foot",
+  "Повітряний": "Air",
+  "Автомобільний, залізничний або піший": "Road, rail or on foot",
+  "Аеропорт": "Airport",
+  "Ви в’їжджали в Україну востаннє понад 72 години тому або вперше?": "Did you last enter Ukraine more than 72 hours ago, or is this your first entry?",
+  "Так": "Yes",
+  "Ні": "No",
+  "Це було менше ніж 24 години тому?": "Was that less than 24 hours ago?",
+  "Ви перебували за межами України понад 24 години?": "Were you outside Ukraine for more than 24 hours?",
+  "Звичайні товари": "Ordinary goods",
+  "Вартість, €": "Value, €",
+  "Вага, кг": "Weight, kg",
+  "Без алкоголю й тютюну, їжі та ліків: для них є окремі розділи нижче.": "Excluding alcohol, tobacco, food and medicines: they have separate sections below.",
+  "Алкоголь і тютюн": "Alcohol and tobacco",
+  "Вам є 18 років?": "Are you 18 or older?",
+  "Везу алкоголь або тютюн": "I am carrying alcohol or tobacco",
+  "Пиво, л": "Beer, L",
+  "Вино, л": "Wine, L",
+  "Міцні (понад 22%), л": "Spirits (over 22%), L",
+  "Сигарети, шт": "Cigarettes, pcs",
+  "Сигари, шт": "Cigars, pcs",
+  "Тютюн, г": "Tobacco, g",
+  "Харчові продукти": "Food",
+  "Не везу": "Not carrying",
+  "Для себе: до 200 €, до 2 кг (або однієї упаковки) кожного найменування": "For myself: up to €200, up to 2 kg (or one package) of each item",
+  "Більше цих норм": "More than these limits",
+  "Ліки": "Medicines",
+  "До 5 упаковок кожної назви, або за рецептом чи довідкою на моє ім’я": "Up to 5 packages of each name, or per a prescription or certificate issued in my name",
+  "Більше, без документів, або наркотичні чи психотропні": "More than that, without documents, or narcotic or psychotropic",
+  "Валюта, цінні папери, тварини, інше": "Currency, securities, pets, other",
+  "Готівка й банківські метали, € (еквівалент)": "Cash and bank metals, € (equivalent)",
+  "Платіжні документи й цінні папери, €": "Payment documents and securities, €",
+  "Везу домашню тварину": "I am carrying a pet",
+  "Везу зброю чи боєприпаси: вогнепальну, пневматичну, холодну зброю, патрони": "I am carrying weapons or ammunition: firearms, air guns, bladed weapons, cartridges",
+  "Є товари з обмеженнями: радіообладнання, культурні цінності, дорогоцінні метали, наркотичні засоби, дикі тварини чи рослини": "I have restricted goods: radio equipment, cultural property, precious metals, narcotics, wild animals or plants",
+  "Везу товари з переліку заборонених до вивезення: метали й брухт, мідні чи нікелеві вироби, лісоматеріали, необроблені шкури, пух і пір’я, медичні маски чи рукавички (не особисті)": "I am carrying goods on the export ban list: metals and scrap, copper or nickel items, timber, raw hides, down and feathers, medical masks or gloves (not personal)",
+  "Везу дорогоцінні метали, каміння чи вироби з них": "I am carrying precious metals, gemstones or items made of them",
+  "Везу культурні цінності (картини, антикваріат, старовинні книги)": "I am carrying cultural property (paintings, antiques, old books)",
+  "Підказка має довідковий характер і не замінює рішення митного органу. Правила складено станом на 26.11.2026 відповідно до": "This guidance is for reference only and does not replace a customs authority’s decision. The rules were compiled as of 26 Nov 2026 in accordance with the",
+  "Митного кодексу України": "Customs Code of Ukraine",
+  "(далі — МКУ) та актів Кабінету Міністрів України (далі — КМУ). Якщо сумніваєтеся, оберіть червоний коридор або зверніться до посадової особи митниці в пункті пропуску.": "(hereinafter — CCU) and acts of the Cabinet of Ministers of Ukraine (hereinafter — CMU). If in doubt, choose the red channel or contact a customs officer at the crossing point.",
+  "Нормативно-правові акти та скорочення": "Legal acts and abbreviations",
+  "Митний кодекс України від 13 березня 2012 року № 4495-VI": "Customs Code of Ukraine of 13 March 2012 No. 4495-VI (in Ukrainian)",
+  "Податковий кодекс України від 2 грудня 2010 року № 2755-VI": "Tax Code of Ukraine of 2 December 2010 No. 2755-VI (in Ukrainian)",
+  "Постанова КМУ № 434": "CMU Resolution No. 434",
+  "постанова Кабінету Міністрів України від 21 травня 2012 року № 434 «Про обсяги та порядок ввезення громадянами на митну територію України харчових продуктів для власного споживання»": "Cabinet of Ministers of Ukraine Resolution of 21 May 2012 No. 434 “On the Volumes and Procedure for the Importation by Citizens into the Customs Territory of Ukraine of Food Products for Own Consumption” (in Ukrainian)",
+  "Постанова КМУ № 458": "CMU Resolution No. 458",
+  "постанова Кабінету Міністрів України від 23 травня 2012 р. № 458 «Про обсяги та порядок ввезення громадянами на митну територію України лікарських засобів та спеціального дитячого харчування»": "Cabinet of Ministers of Ukraine Resolution of 23 May 2012 No. 458 “On the Volumes and Procedure for the Importation by Citizens into the Customs Territory of Ukraine of Medicinal Products and Special Baby Food” (in Ukrainian)",
+  "Постанова КМУ № 203": "CMU Resolution No. 203",
+  "постанова Кабінету Міністрів України від 27 лютого 2019 р. № 203 «Деякі питання транскордонного переміщення фізичними особами валютних цінностей»": "Cabinet of Ministers of Ukraine Resolution of 27 February 2019 No. 203 “Certain Issues of Cross-Border Movement of Currency Valuables by Individuals” (in Ukrainian)",
+  "Постанова КМУ № 468": "CMU Resolution No. 468",
+  "постанова Кабінету Міністрів України від 28 травня 2012 р. № 468 «Про затвердження переліку товарів, вивезення (пересилання) яких громадянами за межі митної території України не допускається»": "Cabinet of Ministers of Ukraine Resolution of 28 May 2012 No. 468 “On Approval of the List of Goods Whose Export (Sending) by Citizens Outside the Customs Territory of Ukraine Is Not Allowed” (in Ukrainian)",
+  "Постанова КМУ № 448": "CMU Resolution No. 448",
+  "постанова Кабінету Міністрів України від 21 травня 2012 р. № 448 «Про порядок вивезення (пересилання) за межі митної території України громадянами дорогоцінних металів (за винятком банківських металів, пам’ятних та ювілейних монет України із дорогоцінних металів), дорогоцінного каміння та виробів із них, а також культурних цінностей з метою їх відчуження»": "Cabinet of Ministers of Ukraine Resolution of 21 May 2012 No. 448 “On the Procedure for the Export (Sending) Outside the Customs Territory of Ukraine by Citizens of Precious Metals (Except for Bank Metals, Commemorative and Jubilee Coins of Ukraine Made of Precious Metals), Precious Stones and Items Made of Them, as well as Cultural Property for the Purpose of Their Alienation” (in Ukrainian)",
+  "Митний кодекс України (ст. 371–378)": "Customs Code of Ukraine (Art. 371–378, in Ukrainian)",
+  "Постанова КМУ від 21.05.2012 № 434 (ввезення харчових продуктів)": "CMU Resolution of 21.05.2012 No. 434 (import of food products, in Ukrainian)",
+  "Постанова КМУ від 23.05.2012 № 458 (ввезення лікарських засобів)": "CMU Resolution of 23.05.2012 No. 458 (import of medicinal products, in Ukrainian)",
+  "Постанова КМУ від 27.02.2019 № 203 (переміщення валютних цінностей)": "CMU Resolution of 27.02.2019 No. 203 (movement of currency valuables, in Ukrainian)",
+  "Постанова КМУ від 28.05.2012 № 468 (перелік заборонених до вивезення товарів)": "CMU Resolution of 28.05.2012 No. 468 (list of goods prohibited for export, in Ukrainian)",
+  "Постанова КМУ від 21.05.2012 № 448 (дорогоцінні метали та культурні цінності)": "CMU Resolution of 21.05.2012 No. 448 (precious metals and cultural property, in Ukrainian)",
+  "Зброя та боєприпаси": "Weapons and ammunition",
+  "Як отримати дозвіл на переміщення зброї (Дія)": "How to get a permit to move weapons (Diia, in Ukrainian)",
+  "Готівка від 10 000 €": "Cash of €10,000 or more",
+  "Правила переміщення валюти громадянами (НБУ)": "Rules for moving currency (National Bank of Ukraine, in Ukrainian)",
+  "Бланк декларації валютних цінностей (файл .doc)": "Currency declaration form (.doc file, in Ukrainian)",
+  "Товари з обмеженнями": "Restricted goods",
+  "Перелік товарів з обмеженнями та заборонами (Держмитслужба)": "List of restricted and prohibited goods (State Customs Service)",
+  "Товари з переліку заборонених до вивезення": "Goods on the export ban list",
+  "Товарів понад 10 000 €": "Goods worth more than €10,000",
+  "Декларування за порядком для підприємств (ст. 374 ч. 4 МКУ). Калькулятор громадян тут не застосовується.": "Declaration under the procedure for businesses (Art. 374(4), Customs Code). The citizens’ calculator does not apply here.",
+  "Повторний в’їзд менш ніж за добу": "Repeat entry within less than a day",
+  "Письмове декларування, мито 10% і ПДВ на повну вартість товарів (ст. 374 ч. 2 МКУ).": "Written declaration, 10% duty and VAT on the full value of the goods (Art. 374(2), Customs Code).",
+  "Понад 50 € за умов 24/72 години": "Over €50 under the 24/72-hour conditions",
+  "Через перебування за кордоном менше 24 год або в’їзд протягом 72 год поріг для ПДВ становить 50 € (п. 191.2.3 ПКУ). Потрібне письмове декларування.": "Because you were abroad for less than 24 hours or entered within 72 hours, the VAT threshold is €50 (Tax Code, para. 191.2.3). A written declaration is required.",
+  "Перевищено поріг для товарів:": "Goods threshold exceeded:",
+  "кг": "kg",
+  "Потрібне письмове декларування. Оподатковується лише частина понад поріг; повторність в’їзду й умови 24/72 години тут не впливають.": "A written declaration is required. Only the part above the threshold is taxed; repeat entry and the 24/72-hour conditions do not affect this.",
+  "Алкоголь і тютюн до 18 років": "Alcohol and tobacco under 18",
+  "Ввезення особами до 18 років не допускається (ст. 376 МКУ).": "Persons under 18 may not bring in alcohol or tobacco (Art. 376, Customs Code).",
+  "Алкоголь і тютюн після виїзду менш ніж на 24 год": "Alcohol and tobacco after being abroad for under 24 hours",
+  "У такому разі вони оподатковуються за будь-якої кількості (ст. 376 ч. 3 МКУ). Акциз розраховує митниця.": "In this case they are taxed in any quantity (Art. 376(3), Customs Code). Customs calculates the excise duty.",
+  "Алкоголь або тютюн понад норму": "Alcohol or tobacco above the allowance",
+  "Норма на особу: 5 л пива, 2 л вина, 1 л міцних; 200 сигарет, або 50 сигар, або 250 г тютюну. Понад норму є письмове декларування й акциз.": "Allowance per person: 5 L of beer, 2 L of wine, 1 L of spirits; 200 cigarettes, or 50 cigars, or 250 g of tobacco. Above the allowance a written declaration and excise duty apply.",
+  "Харчові продукти понад норму": "Food above the allowance",
+  "Не допускається (ст. 378 МКУ, постанова КМУ № 434): до 200 € на особу, до 2 кг або однієї упаковки кожного найменування.": "Not allowed (Art. 378, Customs Code; Cabinet of Ministers Resolution No. 434): up to €200 per person, up to 2 kg or one package of each item.",
+  "Ліки понад норму або наркотичні": "Medicines above the allowance, or narcotic",
+  "Потрібен рецепт або довідка на ваше ім’я з підписом і особистою печаткою лікаря. Наркотичні й психотропні лише за рецептом (постанова КМУ № 458). Радимо уточнити в митниці.": "A prescription or certificate in your name, signed and personally stamped by the doctor, is required. Narcotic and psychotropic medicines only with a prescription (Resolution No. 458). We recommend checking with customs.",
+  "Обов’язкове письмове декларування за будь-якого способу й напрямку. Потрібен дозвіл: для громадян України від МВС або Національної поліції, для іноземців лише від МВС. Зброя армійських зразків сюди не належить, її порядок уточніть у митниці.": "A written declaration is mandatory regardless of the method and direction of movement. A permit is required: for Ukrainian citizens from the Ministry of Internal Affairs or the National Police, for foreigners only from the Ministry of Internal Affairs. Army-pattern weapons are not covered here; check their procedure with customs.",
+  "Домашня тварина": "Pet",
+  "Обов’язкове письмове декларування й ветеринарний контроль (ст. 375 МКУ). Вимоги до ветеринарних документів дивіться за посиланням нижче.": "A written declaration and veterinary control are mandatory (Art. 375, Customs Code). See the link below for the veterinary document requirements.",
+  "Письмова декларація за формою постанови КМУ № 203 і документи, що посвідчують особу.": "A written declaration on the form from Resolution No. 203 and identity documents.",
+  "Підтвердження зняття готівки й обміну потрібне на суму понад 10 000 €:": "Proof of cash withdrawal and exchange is required for the amount above €10,000:",
+  "Цінні папери й платіжні документи понад поріг": "Securities and payment documents above the threshold",
+  "Потрібне письмове декларування (ст. 374 МКУ).": "A written declaration is required (Art. 374, Customs Code).",
+  "Потрібні дозволи, ліцензії чи свідоцтва. Перелік кодів і документів публікує Держмитслужба: «Товари, щодо яких діють обмеження».": "Permits, licences or certificates are required. The list of codes and documents is published by the State Customs Service: “Goods subject to restrictions”.",
+  "Письмове декларування за порядком для підприємств (ст. 371 ч. 3 МКУ). Для переїзду на постійне проживання, спадщини, тимчасового вивезення чи призів діє порядок для громадян (ч. 4).": "Written declaration under the procedure for businesses (Art. 371(3), Customs Code). For relocation abroad, inheritance, temporary export or prizes, the procedure for citizens applies (part 4).",
+  "Не допускається незалежно від вартості (ст. 373 ч. 1 МКУ, постанова КМУ № 468). Виняток для медичних засобів: особисті речі в ручній поклажі чи супроводжуваному багажі.": "Not allowed regardless of value (Art. 373(1), Customs Code; Resolution No. 468). Exception for medical items: personal belongings in hand luggage or accompanied baggage.",
+  "Вивезення особами до 18 років не допускається (ст. 373 ч. 4 МКУ).": "Persons under 18 may not take alcohol or tobacco out of Ukraine (Art. 373(4), Customs Code).",
+  "Дорогоцінні метали, каміння чи вироби з них": "Precious metals, gemstones or items made of them",
+  "Необроблені й напівоброблені метали та брухт заборонені до вивезення. Для виробів і особистих прикрас радимо уточнити в митниці. З метою продажу чи передачі: до 10 000 € усне декларування, понад 10 000 € режим експорту (постанова КМУ № 448).": "Raw and semi-processed metals and scrap are banned from export. For items and personal jewellery we recommend checking with customs. For sale or transfer: up to €10,000 an oral declaration, over €10,000 the export regime (Resolution No. 448).",
+  "Культурні цінності": "Cultural property",
+  "Потрібні свідоцтво на право вивезення й письмове декларування незалежно від вартості (ст. 371–372 МКУ, постанова КМУ № 448).": "An export certificate and a written declaration are required regardless of value (Art. 371–372, Customs Code; Resolution No. 448).",
+  "Обов’язкове письмове декларування за будь-якого способу й напрямку. Потрібен дозвіл: для громадян України від МВС або Національної поліції, для іноземців лише від МВС.": "A written declaration is mandatory regardless of the method and direction of movement. A permit is required: for Ukrainian citizens from the Ministry of Internal Affairs or the National Police, for foreigners only from the Ministry of Internal Affairs.",
+  "Домашні тварини підлягають декларуванню. Підготуйте ветеринарні документи й заздалегідь уточніть вимоги країни призначення.": "Pets must be declared. Prepare veterinary documents and check the destination country’s requirements in advance.",
+  "Потрібні дозволи, ліцензії чи свідоцтва. Перелік кодів і документів публікує Держмитслужба: «Товари, щодо яких діють заборони й обмеження», з окремими переліками для вивезення.": "Permits, licences or certificates are required. The list of codes and documents is published by the State Customs Service: “Goods subject to bans and restrictions”, with separate lists for export.",
+  "Червоний коридор": "Red channel",
+  "Потрібне письмове декларування": "A written declaration is required",
+  "Ви можете обрати зелений коридор. Це ваше усне декларування: товари не підлягають письмовому декларуванню й оподаткуванню.": "You can choose the green channel. This is your oral declaration: the goods are not subject to written declaration or taxation.",
+  "Чому червоний": "Why red",
+  "Не допускається": "Not allowed",
+  "Вимоги Держпродспоживслужби до переміщення тварин": "State Food Safety and Consumer Protection Service requirements for moving animals (in Ukrainian)",
+  "Розрахувати мито й ПДВ": "Calculate duty and VAT",
+  "Їду до країни ЄС і везу продукти харчування: м’ясо й м’ясні вироби, молоко, сир, масло, рибу, мед": "I am going to an EU country and carrying food: meat and meat products, milk, cheese, butter, fish, honey",
+  "Їду до країни ЄС і везу рослини, саджанці, фрукти чи овочі": "I am going to an EU country and carrying plants, seedlings, fruit or vegetables",
+  "Словаччина: заборони й обмеження (Фінансова адміністрація)": "Slovakia: bans and restrictions (Financial Administration, in Slovak)",
+  "Угорщина: правила для мандрівників (NAV)": "Hungary: rules for travellers (NAV, in Hungarian)",
+  "Румунія: в’їзд із країни поза ЄС (Митна служба)": "Romania: entering from a non-EU country (Customs, in Romanian)",
+  "Польща: товари, які ввозять мандрівники (Податковий портал)": "Poland: goods brought by travellers (Tax Portal, in Polish)",
+  "Продукти харчування в ЄС": "Food in the EU",
+  "М’ясо, молоко та вироби з них ввозити в ЄС заборонено. Виняток: сухе молоко для немовлят, дитяче харчування та спеціальні продукти, потрібні з медичних причин: до 2 кг на особу, у цілій заводській упаковці. Риба: до 20 кг на особу (свіжа випотрошена), ікра осетрових до 125 г. Мед, живі устриці, равлики й інші продукти тваринного походження: до 2 кг на особу. Хліб, печиво, цукерки й шоколад без м’ясної начинки не обмежуються. Заборонене доведеться здати на утилізацію, а за неповідомлення можливі штраф чи кримінальна відповідальність. За матеріалами Фінансової адміністрації Словаччини; у країні призначення уточніть деталі.": "Meat, milk and products made from them may not be brought into the EU. Exceptions: powdered infant milk, baby food and special foods needed for medical reasons: up to 2 kg per person, in intact original packaging. Fish: up to 20 kg per person (fresh fish gutted); sturgeon caviar up to 125 g. Honey, live oysters, snails and other animal products: up to 2 kg per person. Bread, biscuits, sweets and chocolate without meat filling are not restricted. Prohibited items must be surrendered for disposal, and failing to declare them may lead to a fine or prosecution. Based on materials of the Slovak Financial Administration; check the details in the destination country.",
+  "Рослини та рослинна продукція в ЄС": "Plants and plant products in the EU",
+  "Рослини й рослинна продукція, як правило, мають супроводжуватися фітосанітарним сертифікатом країни походження й підлягають фітосанітарному контролю. Без сертифіката дозволено лише ананаси, кокоси, дуріани, банани та фініки. Винятки для малих кількостей уточніть у фітосанітарній службі країни призначення.": "Plants and plant products must, as a rule, be accompanied by a phytosanitary certificate from the country of origin and are subject to plant health control. Only pineapples, coconuts, durians, bananas and dates are allowed without a certificate. For small quantities, check the details with the plant health service of the destination country.",
+  "Тварина: вимоги ЄС": "Pet: EU requirements",
+  "Для собак, котів і тхорів потрібні: мікрочип, чинне щеплення від сказу (на момент щеплення не молодше 12 тижнів), ветеринарний сертифікат для некомерційного переміщення, письмова заява власника та тест на антитіла до сказу (не менше 0,5 МО/мл; кров беруть не раніше ніж через 30 днів після щеплення й не пізніше ніж за 3 місяці до поїздки). Не більше 5 тварин, в’їзд лише через визначені пункти. Бездомних тварин і тварин із притулків не пропускають. За матеріалами Словаччини; у країні призначення уточніть.": "Dogs, cats and ferrets need: a microchip, a valid rabies vaccination (animal at least 12 weeks old at vaccination), a veterinary certificate for non-commercial movement, the owner’s written declaration and a rabies antibody test (at least 0.5 IU/ml; blood taken no earlier than 30 days after vaccination and no later than 3 months before travel). No more than 5 animals, entry only through designated crossing points. Stray animals and animals from shelters are not admitted. Based on Slovak materials; check the destination country.",
+  "Готівка від 10 000 € і ЄС": "Cash of €10,000 or more and the EU",
+  "За регламентом ЄС 2018/1672 готівку від 10 000 € (чи еквівалент) також потрібно задекларувати митним органам країни ЄС, через яку ви в’їжджаєте.": "Under EU Regulation 2018/1672, cash of €10,000 or more (or the equivalent) must also be declared to the customs authorities of the EU country you enter.",
+  "Алкоголь, тютюн і товари: норми ЄС": "Alcohol, tobacco and goods: EU allowances",
+  "При ввезенні в ЄС з країн поза Союзом (за матеріалами Польщі, Угорщини й Румунії) без мита й податків: товари до 300 € (сухопутний кордон) або 430 € (авіа й море); алкоголь (з 17 років): до 4 л вина, 16 л пива та 1 л міцних напоїв понад 22% або 2 л до 22% (можна комбінувати, сума часток не більше 100%); тютюн (з 17 років) на сухопутному кордоні: 40 сигарет, або 20 сигарил, або 10 сигар, або 50 г тютюну (у літаку: 200 / 100 / 50 / 250 г); пальне: стандартний бак і до 10 л у каністрі. Для мешканців прикордонної зони норми менші. Ввезення має бути разовим і не вказувати на торгівлю.": "When bringing goods into the EU from outside the Union (based on Polish, Hungarian and Romanian materials), duty and tax free: goods up to €300 (land border) or €430 (air and sea); alcohol (from age 17): up to 4 L of wine, 16 L of beer and 1 L of spirits over 22% or 2 L up to 22% (can be combined, the sum of the shares up to 100%); tobacco (from age 17) at a land border: 40 cigarettes, or 20 cigarillos, or 10 cigars, or 50 g of tobacco (by air: 200 / 100 / 50 / 250 g); fuel: the standard tank and up to 10 L in a canister. Residents of the border zone have lower allowances. Imports must be occasional and not suggest trade.",
+  "До уваги в ЄС": "Good to know in the EU",
+  "Офіційні сторінки митних служб країн ЄС": "Official customs pages of EU countries"
+ }
+};
+const LANGS = ['uk', 'en'];
+let lang = '';
+try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang') || ''; } catch (e) {}
+if (!LANGS.includes(lang)) lang = (typeof navigator !== 'undefined' && /^(uk|ru)/i.test(navigator.language || '')) ? 'uk' : 'en';
+const TITLE0 = document.title;
+const RULES_CACHE = {};
+function rulesFor(l) {
+  if (!RULES_CACHE[l]) {
+    const L = '[А-Яа-яЇїІіЄєҐґ]';
+    RULES_CACHE[l] = Object.keys(DICT[l]).sort((a, b) => b.length - a.length).map(k =>
+      [new RegExp('(?<!' + L + ')' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?!' + L + ')', 'g'), DICT[l][k]]);
+  }
+  return RULES_CACHE[l];
+}
+function tx(s, l) {
+  if (!DICT[l]) return s;
+  for (const [re, v] of rulesFor(l)) s = s.replace(re, () => v);
+  return s;
+}
+const ORIG = new WeakMap();
+function applyLang() {
+  document.documentElement.lang = lang;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = walker.nextNode())) {
+    if (n.parentElement.closest('.lang, script, style')) continue;
+    if (!ORIG.has(n)) ORIG.set(n, n.nodeValue);
+    const v = tx(ORIG.get(n), lang);
+    if (n.nodeValue !== v) n.nodeValue = v;
+  }
+  document.title = tx(TITLE0, lang);
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.l;
+  try { localStorage.setItem('lang', lang); } catch (e) {}
+  applyLang();
+}));
+
+f.addEventListener('input', render);
+render();
+
+// Самоперевірка меж (результат у консолі браузера)
+(function(){
+  const base = {air: false, lt24abroad: false, last: 'never', val: 0, kg: 0, adult: true, beer: 0, wine: 0, spirits: 0, cig: 0, cigar: 0, tob: 0, food: 'none', med: 'none', cash: 0, sec: 0, pet: false, other: false};
+  const T = (n, o, exp) => console.assert(evaluate(Object.assign({}, base, o)).level === exp, 'FAIL: ' + n);
+  T('порожньо', {}, 'green'); T('500 €', {val: 500}, 'green'); T('500,01 €', {val: 500.01}, 'red');
+  T('50 кг', {kg: 50}, 'green'); T('50,1 кг', {kg: 50.1}, 'red');
+  T('авіа 1000 €', {air: true, val: 1000}, 'green'); T('авіа 1000,01 €', {air: true, val: 1000.01}, 'red');
+  T('<24 год, 50 €', {lt24abroad: true, val: 50}, 'green'); T('<24 год, 50,01 €', {lt24abroad: true, val: 50.01}, 'red');
+  T('повторний в’їзд', {last: 'lt24', val: 10}, 'red');
+  T('готівка 9999,99', {cash: 9999.99}, 'green'); T('готівка 10000', {cash: 10000}, 'red');
+  T('вино 2 л', {wine: 2}, 'green'); T('вино 2,1 л', {wine: 2.1}, 'red');
+  T('алкоголь <24 год', {lt24abroad: true, beer: 1}, 'red'); T('до 18', {adult: false, beer: 1}, 'red');
+  T('вивіз 10000 €', {out: true, val: 10000}, 'green'); T('вивіз 10000,01 €', {out: true, val: 10000.01}, 'red');
+  T('вивіз готівка 9999,99', {out: true, cash: 9999.99}, 'green'); T('вивіз готівка 10000', {out: true, cash: 10000}, 'red');
+  T('вивіз золото', {out: true, metals: true}, 'red'); T('вивіз лише продукти до ЄС', {out: true, euFood: true}, 'green'); T('вивіз 400 €', {out: true, val: 400}, 'green'); T('вивіз алкоголь до 18', {out: true, alcOut: true, adult: false}, 'red');
+})();

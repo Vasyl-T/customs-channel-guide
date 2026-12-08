@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Який коридор обрати?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="corridor.js" defer></script>
+</head>
+<body>
+<header><div class="hd" role="status" aria-live="polite"><b id="vt">Зелений коридор</b><span id="vs">Усе в межах норм</span></div></header>
+<main>
+<p class="lang" translate="no"><button type="button" data-l="uk" aria-pressed="false">Українська</button><button type="button" data-l="en" aria-pressed="false">English</button></p>
+<h1>Відповідайте на питання, а підсумок зверху оновлюється одразу. Заповнюйте лише те, що везете.</h1>
+<form id="f" onsubmit="return false">
+<fieldset><legend>Напрямок</legend>
+<label class="opt"><input type="radio" name="dir" value="in" checked>В’їзд в Україну</label>
+<label class="opt"><input type="radio" name="dir" value="out">Виїзд з України</label>
+</fieldset>
+
+<fieldset class="in"><legend>Поїздка (в’їзд в Україну)</legend>
+<div class="q">Пункт пропуску</div>
+<label class="opt"><input type="radio" name="port" value="land" checked>Автомобільний, залізничний, водний або піший</label>
+<label class="opt"><input type="radio" name="port" value="air">Повітряний</label>
+<div class="q">Ви в’їжджали в Україну востаннє понад 72 години тому або вперше?</div>
+<label class="opt"><input type="radio" name="old72" value="1" checked>Так</label>
+<label class="opt"><input type="radio" name="old72" value="0">Ні</label>
+<div id="d24" hidden>
+<div class="q">Це було менше ніж 24 години тому?</div>
+<label class="opt"><input type="radio" name="day" value="0" checked>Ні</label>
+<label class="opt"><input type="radio" name="day" value="1">Так</label>
+</div>
+<div class="q">Ви перебували за межами України понад 24 години?</div>
+<label class="opt"><input type="radio" name="abroad" value="1" checked>Так</label>
+<label class="opt"><input type="radio" name="abroad" value="0">Ні</label>
+</fieldset>
+
+<fieldset><legend>Звичайні товари</legend>
+<div class="row"><div><label for="val">Вартість, €</label><input id="val" name="val" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></div>
+<div class="in"><label for="kg">Вага, кг</label><input id="kg" name="kg" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0"></div></div>
+<p class="hint">Без алкоголю й тютюну, їжі та ліків: для них є окремі розділи нижче.</p>
+</fieldset>
+
+<details><summary>Алкоголь і тютюн</summary>
+<div class="q">Вам є 18 років?</div>
+<label class="opt"><input type="radio" name="adult" value="1" checked>Так</label>
+<label class="opt"><input type="radio" name="adult" value="0">Ні</label>
+<label class="opt out"><input type="checkbox" name="alcOut">Везу алкоголь або тютюн</label>
+<div class="row in"><div><label for="beer">Пиво, л</label><input id="beer" name="beer" type="number" min="0" step="0.1" inputmode="decimal"></div>
+<div><label for="wine">Вино, л</label><input id="wine" name="wine" type="number" min="0" step="0.1" inputmode="decimal"></div>
+<div><label for="spirits">Міцні (понад 22%), л</label><input id="spirits" name="spirits" type="number" min="0" step="0.1" inputmode="decimal"></div>
+<div><label for="cig">Сигарети, шт</label><input id="cig" name="cig" type="number" min="0" step="1" inputmode="numeric"></div>
+<div><label for="cigar">Сигари, шт</label><input id="cigar" name="cigar" type="number" min="0" step="1" inputmode="numeric"></div>
+<div><label for="tob">Тютюн, г</label><input id="tob" name="tob" type="number" min="0" step="1" inputmode="numeric"></div></div>
+</details>
+
+<details class="in"><summary>Харчові продукти</summary>
+<label class="opt"><input type="radio" name="food" value="none" checked>Не везу</label>
+<label class="opt"><input type="radio" name="food" value="ok">Для себе: до 200 €, до 2 кг (або однієї упаковки) кожного найменування</label>
+<label class="opt"><input type="radio" name="food" value="over">Більше цих норм</label>
+</details>
+
+<details class="in"><summary>Ліки</summary>
+<label class="opt"><input type="radio" name="med" value="none" checked>Не везу</label>
+<label class="opt"><input type="radio" name="med" value="ok">До 5 упаковок кожної назви, або за рецептом чи довідкою на моє ім’я</label>
+<label class="opt"><input type="radio" name="med" value="over">Більше, без документів, або наркотичні чи психотропні</label>
+</details>
+
+<details><summary>Валюта, цінні папери, тварини, інше</summary>
+<label for="cash">Готівка й банківські метали, € (еквівалент)</label><input id="cash" name="cash" type="number" min="0" step="0.01" inputmode="decimal">
+<div class="in"><label for="sec">Платіжні документи й цінні папери, €</label><input id="sec" name="sec" type="number" min="0" step="0.01" inputmode="decimal"></div>
+<label class="opt"><input type="checkbox" name="pet">Везу домашню тварину</label>
+<label class="opt"><input type="checkbox" name="gun">Везу зброю чи боєприпаси: вогнепальну, пневматичну, холодну зброю, патрони</label>
+<label class="opt"><input type="checkbox" name="other">Є товари з обмеженнями: радіообладнання, культурні цінності, дорогоцінні метали, наркотичні засоби, дикі тварини чи рослини</label>
+<label class="opt out"><input type="checkbox" name="banList">Везу товари з переліку заборонених до вивезення: метали й брухт, мідні чи нікелеві вироби, лісоматеріали, необроблені шкури, пух і пір’я, медичні маски чи рукавички (не особисті)</label>
+<label class="opt out"><input type="checkbox" name="metals">Везу дорогоцінні метали, каміння чи вироби з них</label>
+<label class="opt out"><input type="checkbox" name="culture">Везу культурні цінності (картини, антикваріат, старовинні книги)</label>
+<label class="opt out"><input type="checkbox" name="euFood">Їду до країни ЄС і везу продукти харчування: м’ясо й м’ясні вироби, молоко, сир, масло, рибу, мед</label>
+<label class="opt out"><input type="checkbox" name="euPlants">Їду до країни ЄС і везу рослини, саджанці, фрукти чи овочі</label>
+</details>
+</form>
+<section id="res"></section>
+<footer class="foot">
+  <p>Підказка має довідковий характер і не замінює рішення митного органу. Правила складено станом на 26.11.2026 відповідно до <a href="https://zakon.rada.gov.ua/laws/show/4495-17#Text" target="_blank" rel="noopener noreferrer">Митного кодексу України</a> (далі — МКУ) та актів Кабінету Міністрів України (далі — КМУ). Якщо сумніваєтеся, оберіть червоний коридор або зверніться до посадової особи митниці в пункті пропуску.</p>
+  <details class="legal-box">
+    <summary>Нормативно-правові акти та скорочення</summary>
+    <ul>
+      <li><strong>МКУ</strong> — <a href="https://zakon.rada.gov.ua/laws/show/4495-17#Text" target="_blank" rel="noopener noreferrer">Митний кодекс України від 13 березня 2012 року № 4495-VI</a>.</li>
+      <li><strong>ПКУ</strong> — <a href="https://zakon.rada.gov.ua/laws/show/2755-17#Text" target="_blank" rel="noopener noreferrer">Податковий кодекс України від 2 грудня 2010 року № 2755-VI</a>.</li>
+      <li><strong>Постанова КМУ № 434</strong> — <a href="https://zakon.rada.gov.ua/rada/show/434-2012-%D0%BF#Text" target="_blank" rel="noopener noreferrer">постанова Кабінету Міністрів України від 21 травня 2012 року № 434 «Про обсяги та порядок ввезення громадянами на митну територію України харчових продуктів для власного споживання»</a>.</li>
+      <li><strong>Постанова КМУ № 458</strong> — <a href="https://zakon.rada.gov.ua/laws/show/458-2012-%D0%BF/ed20250101#Text" target="_blank" rel="noopener noreferrer">постанова Кабінету Міністрів України від 23 травня 2012 р. № 458 «Про обсяги та порядок ввезення громадянами на митну територію України лікарських засобів та спеціального дитячого харчування»</a>.</li>
+      <li><strong>Постанова КМУ № 203</strong> — <a href="https://zakon.rada.gov.ua/laws/show/203-2019-%D0%BF#Text" target="_blank" rel="noopener noreferrer">постанова Кабінету Міністрів України від 27 лютого 2019 р. № 203 «Деякі питання транскордонного переміщення фізичними особами валютних цінностей»</a>.</li>
+      <li><strong>Постанова КМУ № 468</strong> — <a href="https://zakon.rada.gov.ua/laws/show/468-2012-%D0%BF#Text" target="_blank" rel="noopener noreferrer">постанова Кабінету Міністрів України від 28 травня 2012 р. № 468 «Про затвердження переліку товарів, вивезення (пересилання) яких громадянами за межі митної території України не допускається»</a>.</li>
+      <li><strong>Постанова КМУ № 448</strong> — <a href="https://zakon.rada.gov.ua/laws/show/448-2012-%D0%BF#Text" target="_blank" rel="noopener noreferrer">постанова Кабінету Міністрів України від 21 травня 2012 р. № 448 «Про порядок вивезення (пересилання) за межі митної території України громадянами дорогоцінних металів (за винятком банківських металів, пам’ятних та ювілейних монет України із дорогоцінних металів), дорогоцінного каміння та виробів із них, а також культурних цінностей з метою їх відчуження»</a>.</li>
+    </ul>
+  </details>
+</footer>
+</main>
+</body>
+</html>
