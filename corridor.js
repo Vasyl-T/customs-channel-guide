@@ -1,4 +1,4 @@
-const CALC_URL = 'https://vasyl-t.github.io/customs_calculator_md-1/'; // ← вставте посилання на ваш калькулятор розмитнення
+// const CALC_URL = 'https://vasyl-t.github.io/customs_calculator_md-1/'; // ← вставте посилання на ваш калькулятор розмитнення
 const R = {air:1000, land:500, kg:50, vatLow:50, top:10000, beer:5, wine:2, spirits:1, cig:200, cigar:50, tob:250};
 
 const ACTS = {
@@ -130,10 +130,11 @@ function render(){
       if (i.m.startsWith('Перевищено поріг для товарів:')) links.unshift(ACTS.mku);
       return '<div class="it ' + i.t + '">' + (i.t === 'ban' ? '<span class="tag">Не допускається</span>' : '') + '<b>' + esc(i.m) + '</b><p>' + esc(i.d) + '</p>' + (i.m === 'Домашня тварина' ? '<p><a href="https://dpss.gov.ua/mizhnarodne-spivrobitnictv/veterinariya-ta-bezpechnist/vimogi-do-nekomercijnogo-peremishchennya-tvarin" target="_blank" rel="noopener noreferrer">Вимоги Держпродспоживслужби до переміщення тварин</a></p>' : '') + links.map(l => '<p><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + '</a></p>').join('') + '</div>';
     }).join('');
-    if (r.calc) {
+   /* if (r.calc) {
       const q = new URLSearchParams({entry: a.air ? 'air' : 'land', value: a.val, weight: a.kg, lt24abroad: a.lt24abroad ? 1 : 0, last: a.last});
       h += '<a class="btn" href="' + CALC_URL + '?' + q + '">Розрахувати мито й ПДВ</a>';
     }
+    */
   }
   const notes = r.items.filter(i => i.t === 'info');
   if (notes.length) h += '<h2>До уваги в ЄС</h2>' + notes.map(i => '<div class="it info"><b>' + esc(i.m) + '</b><p>' + esc(i.d) + '</p></div>').join('') + '<div class="it info"><b>Офіційні сторінки митних служб країн ЄС</b>' + EU_LINKS.map(l => '<p><a href="' + l[1] + '" target="_blank" rel="noopener noreferrer">' + l[0] + '</a></p>').join('') + '</div>';
