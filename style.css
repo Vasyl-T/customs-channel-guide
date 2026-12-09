@@ -327,3 +327,47 @@ body.exit .in {
   color: var(--on);
   border-color: var(--ac);
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.lang {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 12px;
+}
+
+.lang select,
+#langSel {
+  width: auto;
+  min-width: 165px;
+  padding: 8px 12px;
+  border: 1px solid var(--border, #d9dfe8);
+  border-radius: 8px;
+  background: var(--surface, #ffffff);
+  color: var(--text, #14181f);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  .lang {
+    justify-content: stretch;
+  }
+
+  .lang select,
+  #langSel {
+    width: 100%;
+  }
+}
