@@ -297,7 +297,9 @@ const DICT = {
   "До уваги в ЄС": "Good to know in the EU",
   "Офіційні сторінки митних служб країн ЄС": "Official customs pages of EU countries",
   "Валюта, цінні папери, рослини, тварини, інше": "Cash and securities, plants, animals, other",
-  "Більше, без документів, або із вмістом наркотичних чи психотропних речовин": "more, without documents, or containing narcotic or psychotropic substances" 
+  "Більше, без документів, або із вмістом наркотичних чи психотропних речовин": "more, without documents, or containing narcotic or psychotropic substances",
+  "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Temporarily importing my own passenger car (and, if needed, a trailer) as a resident on temporary consular registration (for up to 60 days per year, for residents of Ukraine only)",
+  "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Carrying restricted goods: wild animals, live plants, cultural property, precious metals, narcotic drugs, etc.)",
  },
  "sk": {
   "Який коридор обрати?": "Ktorý colný pruh si vybrať?",
@@ -452,7 +454,9 @@ const DICT = {
   "До уваги в ЄС": "Užitočné informácie pre EÚ",
   "Офіційні сторінки митних служб країн ЄС": "Oficiálne stránky colných správ krajín EÚ",
   "Валюта, цінні папери, рослини, тварини, інше": "Hotovost' (mena), cenné papiere, rastliny, zvieratá, ine",
-  "Більше, без документів, або із вмістом наркотичних чи психотропних речовин": "Viac, bez dokladov alebo s obsahom omamných či psychotropných látok"
+  "Більше, без документів, або із вмістом наркотичних чи психотропних речовин": "Viac, bez dokladov alebo s obsahom omamných či psychotropných látok",
+  "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Dočasne dovážam vlastné osobné auto (a v prípade potreby príves) ako rezident na dočasnej konzulárnej evidencii (na dobu najviac 60 dní v roku, len pre rezidentov Ukrajiny)",
+  "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Mám tovar s obmedzeniami: voľne žijúce zvieratá, živé rastliny, kultúrne statky, drahé kovy, omamné látky a iné" 
  },
  "ro": {
   "Який коридор обрати?": "Ce culoar vamal să aleg?",
@@ -607,7 +611,9 @@ const DICT = {
   "До уваги в ЄС": "De reținut în UE",
   "Офіційні сторінки митних служб країн ЄС": "Paginile oficiale ale autorităților vamale din țările UE",
   "Валюта, цінні папери, рослини, тварини, інше": "Numerar (valută), valori mobiliare, plante, animale, altele",
-  "Більше, без документів, або із вмістом наркотичних чи психотропних речовин": "Mai mult, fără documente sau cu conținut de substanțe narcitice ori psihotrope" 
+  "Більше, без документів, або із вмістом наркотичних чи психотропних речовин": "Mai mult, fără documente sau cu conținut de substanțe narcitice ori psihotrope",
+  "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Introduc temporar autoturismul propriu (și, dacă este cazul, o remorcă) în calitate de rezident aflat la evidența consulară temporară (pe o perioadă de până la 60 de zile pe an, doar pentru rezidenții Ucrainei)",
+  "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Transport bunuri supuse restricțiilor: animale sălbatice, plante vii, bunuri culturale, metale prețioase, substanțe stupefiante și altele"
  }
 };
 const LANGS = ['uk', 'en', 'sk', 'ro'];
