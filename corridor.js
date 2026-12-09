@@ -140,10 +140,9 @@ function render(){
   document.getElementById('res').innerHTML = h;
   applyLang();
 }
-
 // ===== Мови: єдине джерело правил і текстів =====
 // Українські тексти в коді є джерелом; DICT містить переклади за ключем «український текст».
-// Щоб додати мову (наприклад, pl), додайте блок DICT.pl і кнопку в .lang.
+// Щоб додати мову (наприклад, pl), додайте блок DICT.pl і <option value="pl"> в #langSel.
 const DICT = {
  "en": {
   "Який коридор обрати?": "Which channel should I choose?",
@@ -302,7 +301,7 @@ const DICT = {
   "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Temporarily importing my own passenger car (and, if needed, a trailer) as a resident on temporary consular registration (for up to 60 days per year, for residents of Ukraine only)",
   "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Carrying restricted goods: wild animals, live plants, cultural property, precious metals, narcotic drugs, etc.)",
   "МКУ": "Customs Code",
-  "ПКУ": "Tax Code" 
+  "ПКУ": "Tax Code"
  },
  "sk": {
   "Який коридор обрати?": "Ktorý colný pruh si vybrať?",
@@ -461,7 +460,7 @@ const DICT = {
   "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Dočasne dovážam vlastné osobné auto (a v prípade potreby príves) ako rezident na dočasnej konzulárnej evidencii (na dobu najviac 60 dní v roku, len pre rezidentov Ukrajiny)",
   "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Mám tovar s obmedzeniami: voľne žijúce zvieratá, živé rastliny, kultúrne statky, drahé kovy, omamné látky a iné" 
   "МКУ": "CZU",
-  "ПКУ": "DZU" 
+  "ПКУ": "DZU"
  },
  "ro": {
   "Який коридор обрати?": "Ce culoar vamal să aleg?",
@@ -657,13 +656,15 @@ function applyLang() {
     if (n.nodeValue !== v) n.nodeValue = v;
   }
   document.title = tx(TITLE0, lang);
-  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === lang)));
+  const sel = document.getElementById('langSel');
+  if (sel) sel.value = lang;
 }
-document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
-  lang = b.dataset.l;
+const langSel = document.getElementById('langSel');
+if (langSel) langSel.addEventListener('change', () => {
+  lang = langSel.value;
   try { localStorage.setItem('lang', lang); } catch (e) {}
   applyLang();
-}));
+});
 
 f.addEventListener('input', render);
 render();
