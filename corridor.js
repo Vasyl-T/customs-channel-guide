@@ -2,7 +2,7 @@ const CALC_URL = 'https://vasyl-t.github.io/customs_calculator_md-1/'; // ← в
 const R = {air:1000, land:500, kg:50, vatLow:50, top:10000, beer:5, wine:2, spirits:1, cig:200, cigar:50, tob:250};
 
 const ACTS = {
-  mku: ['Митний кодекс України (ст. 371–378)', 'https://zakon.rada.gov.ua/laws/show/4495-17#Text'],
+  mku: ['Митний кодекс України (ст. 366, 371–380)', 'https://zakon.rada.gov.ua/laws/show/4495-17#Text'],
   p434: ['Постанова КМУ від 21.05.2012 № 434 (ввезення харчових продуктів)', 'https://zakon.rada.gov.ua/rada/show/434-2012-%D0%BF#Text'],
   p458: ['Постанова КМУ від 23.05.2012 № 458 (ввезення лікарських засобів)', 'https://zakon.rada.gov.ua/laws/show/458-2012-%D0%BF/ed20250101#Text'],
   p203: ['Постанова КМУ від 27.02.2019 № 203 (переміщення валютних цінностей)', 'https://zakon.rada.gov.ua/laws/show/203-2019-%D0%BF#Text'],
@@ -27,6 +27,7 @@ const LINKS = {
     ['Бланк декларації валютних цінностей (файл .doc)', 'https://zakon.rada.gov.ua/laws/file/text/71/f482396n26.doc']
   ],
   'Цінні папери й платіжні документи понад поріг': [ACTS.mku],
+  'Тимчасове ввезення авто (консульський облік)': [ACTS.mku],
   'Товари з обмеженнями': [['Перелік товарів з обмеженнями та заборонами (Держмитслужба)', 'https://customs.gov.ua/en/tovari-shchodo-iakikh-diiut-obmezhennia']],
   'Товари з переліку заборонених до вивезення': [
     ACTS.p468,
@@ -73,6 +74,7 @@ function evaluate(a){
   }
   if (a.food === 'over') add('ban', 'Харчові продукти понад норму', 'Не допускається (ст. 378 МКУ, постанова КМУ № 434): до 200 € на особу, до 2 кг або однієї упаковки кожного найменування.');
   if (a.med === 'over') add('red', 'Ліки понад норму або наркотичні', 'Потрібен рецепт або довідка на ваше ім’я з підписом і особистою печаткою лікаря. Наркотичні й психотропні лише за рецептом (постанова КМУ № 458). Радимо уточнити в митниці.');
+  if (a.carConsul) add('red', 'Тимчасове ввезення авто (консульський облік)', 'Обов’язкове письмове декларування та письмове зобов’язання про зворотне вивезення на строк до 60 днів протягом календарного року без сплати митних платежів (абз. 5 ч. 4 ст. 380 МКУ). Потрібні документи, що підтверджують право власності та реєстрацію за кордоном (один легковий автомобіль коду 8703, крім 8703 10, та за умови ввезення разом із ним — один причіп коду 8716 10).');
   if (a.gun) add('red', 'Зброя та боєприпаси', 'Обов’язкове письмове декларування за будь-якого способу й напрямку. Потрібен дозвіл: для громадян України від МВС або Національної поліції, для іноземців лише від МВС. Зброя армійських зразків сюди не належить, її порядок уточніть у митниці.');
   if (a.pet) add('red', 'Домашня тварина', 'Обов’язкове письмове декларування й ветеринарний контроль (ст. 375 МКУ). Вимоги до ветеринарних документів дивіться за посиланням нижче.');
   if (c(a.cash) >= c(R.top)) add('red', 'Готівка від 10 000 €', 'Письмова декларація за формою постанови КМУ № 203 і документи, що посвідчують особу.' + (c(a.cash) > c(R.top) ? ' Підтвердження зняття готівки й обміну потрібне на суму понад 10 000 €: ' + ((c(a.cash) - c(R.top)) / 100).toFixed(2) + ' €.' : ''));
@@ -106,7 +108,7 @@ function read(){
   return {air: f.port.value === 'air', lt24abroad: f.abroad.value === '0', last: f.old72.value === '1' ? 'never' : (f.day.value === '1' ? 'lt24' : 'lt72'),
     val: num('val'), kg: num('kg'), adult: f.adult.value === '1',
     beer: num('beer'), wine: num('wine'), spirits: num('spirits'), cig: num('cig'), cigar: num('cigar'), tob: num('tob'),
-    food: f.food.value, med: f.med.value, cash: num('cash'), sec: num('sec'), pet: f.pet.checked, gun: f.gun.checked, other: f.other.checked,
+    food: f.food.value, med: f.med.value, cash: num('cash'), sec: num('sec'), carConsul: f.carConsul.checked, pet: f.pet.checked, gun: f.gun.checked, other: f.other.checked,
     out: f.dir.value === 'out', alcOut: f.alcOut.checked, culture: f.culture.checked, metals: f.metals.checked, banList: f.banList.checked, euFood: f.euFood.checked, euPlants: f.euPlants.checked};
 }
 const esc = s => s.replace(/[&<>]/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;'}[ch]));
@@ -121,7 +123,7 @@ function render(){
   document.getElementById('vt').textContent = red ? 'Червоний коридор' : 'Зелений коридор';
   document.getElementById('vs').textContent = red ? 'Потрібне письмове декларування' : 'Усе в межах норм';
   let h = '';
-  if (!red) h = '<div class="ok">Ви можете обрати зелений коридор. Це ваше усне декларування: товари не підлягають письмовому декларуванню й оподаткуванню.</div>';
+  if (!red) h = '<div class="ok">Ви можете обрати зелений коридор. Початок проходження або проїзду цим каналом є декларуванням шляхом вчинення дій (ч. 5 ст. 366 МКУ): ваші товари не підлягають письмовому декларуванню й оподаткуванню, але ви зобов’язані дотримуватися правил їх переміщення.</div>';
   else {
     h = '<h2>Чому червоний</h2>' + r.items.filter(i => i.t !== 'info').map(i => {
       const links = (LINKS[i.m] || []).slice();
@@ -184,6 +186,7 @@ const DICT = {
   "Валюта, цінні папери, тварини, інше": "Currency, securities, pets, other",
   "Готівка й банківські метали, € (еквівалент)": "Cash and bank metals, € (equivalent)",
   "Платіжні документи й цінні папери, €": "Payment documents and securities, €",
+  "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (до 60 днів на рік)": "I am temporarily importing my own passenger car (and trailer, if applicable) as a Ukrainian resident on temporary consular registration abroad (up to 60 days per year)",
   "Везу домашню тварину": "I am carrying a pet",
   "Везу зброю чи боєприпаси: вогнепальну, пневматичну, холодну зброю, патрони": "I am carrying weapons or ammunition: firearms, air guns, bladed weapons, cartridges",
   "Є товари з обмеженнями: радіообладнання, культурні цінності, дорогоцінні метали, наркотичні засоби, дикі тварини чи рослини": "I have restricted goods: radio equipment, cultural property, precious metals, narcotics, wild animals or plants",
@@ -193,7 +196,8 @@ const DICT = {
   "Підказка має довідковий характер і не замінює рішення митного органу. Правила складено станом на 26.11.2026 відповідно до": "This guidance is for reference only and does not replace a customs authority’s decision. The rules were compiled as of 26 Nov 2026 in accordance with the",
   "Митного кодексу України": "Customs Code of Ukraine",
   "(далі — МКУ) та актів Кабінету Міністрів України (далі — КМУ). Якщо сумніваєтеся, оберіть червоний коридор або зверніться до посадової особи митниці в пункті пропуску.": "(hereinafter — CCU) and acts of the Cabinet of Ministers of Ukraine (hereinafter — CMU). If in doubt, choose the red channel or contact a customs officer at the crossing point.",
-  "Нормативно-правові акти та скорочення": "Legal acts and abbreviations",
+  "Зверніть увагу: початок проходження або проїзду «зеленим коридором» є декларуванням шляхом вчинення дій (ч. 5 ст. 366 МКУ) про відсутність товарів, що підлягають письмовому декларуванню, оподаткуванню чи обмеженням. Недекларування тягне за собою адміністративну відповідальність (ст. 471 МКУ): штраф 20% від суми перевищення валюти, 30% вартості незадекларованих товарів або 300 НМДГ (5 100 грн) з можливою конфіскацією для товарів під заборонами чи обмеженнями.": "Please note: entering or driving through the “green channel” constitutes declaration by conduct (Art. 366(5) CCU) that you carry no goods subject to written declaration, customs duties, or restrictions. Failure to declare entails administrative liability (Art. 471 CCU): a fine of 20% of the excess currency amount, 30% of the value of undeclared goods, or 300 tax-free minimum incomes (UAH 5,100) with possible confiscation for prohibited or restricted goods.",
+  "Нормативно-правові акти, скорочення та відповідальність": "Legal acts, abbreviations and liability",
   "Митний кодекс України від 13 березня 2012 року № 4495-VI": "Customs Code of Ukraine of 13 March 2012 No. 4495-VI (in Ukrainian)",
   "Податковий кодекс України від 2 грудня 2010 року № 2755-VI": "Tax Code of Ukraine of 2 December 2010 No. 2755-VI (in Ukrainian)",
   "Постанова КМУ № 434": "CMU Resolution No. 434",
@@ -206,12 +210,22 @@ const DICT = {
   "постанова Кабінету Міністрів України від 28 травня 2012 р. № 468 «Про затвердження переліку товарів, вивезення (пересилання) яких громадянами за межі митної території України не допускається»": "Cabinet of Ministers of Ukraine Resolution of 28 May 2012 No. 468 “On Approval of the List of Goods Whose Export (Sending) by Citizens Outside the Customs Territory of Ukraine Is Not Allowed” (in Ukrainian)",
   "Постанова КМУ № 448": "CMU Resolution No. 448",
   "постанова Кабінету Міністрів України від 21 травня 2012 р. № 448 «Про порядок вивезення (пересилання) за межі митної території України громадянами дорогоцінних металів (за винятком банківських металів, пам’ятних та ювілейних монет України із дорогоцінних металів), дорогоцінного каміння та виробів із них, а також культурних цінностей з метою їх відчуження»": "Cabinet of Ministers of Ukraine Resolution of 21 May 2012 No. 448 “On the Procedure for the Export (Sending) Outside the Customs Territory of Ukraine by Citizens of Precious Metals (Except for Bank Metals, Commemorative and Jubilee Coins of Ukraine Made of Precious Metals), Precious Stones and Items Made of Them, as well as Cultural Property for the Purpose of Their Alienation” (in Ukrainian)",
-  "Митний кодекс України (ст. 371–378)": "Customs Code of Ukraine (Art. 371–378, in Ukrainian)",
+  "Ст. 366 МКУ": "Art. 366 CCU",
+  "двоканальна система митного контролю: проходження «зеленим коридором» є декларуванням шляхом вчинення дій і не звільняє від дотримання порядку переміщення товарів та адміністративної відповідальності за порушення митних правил.": "two-channel customs control system: passing through the “green channel” constitutes declaration by conduct and does not exempt from complying with the rules for moving goods or from administrative liability for customs violations.",
+  "Ст. 471 МКУ": "Art. 471 CCU",
+  "недекларування товарів і валютних цінностей громадянами (зокрема при проходженні «зеленим коридором»): штраф 20% суми перевищення для валютних цінностей; 30% вартості для звичайних товарів; 300 НМДГ (5 100 грн) з конфіскацією або без такої для товарів під заборонами чи обмеженнями.": "non-declaration of goods and currency valuables by citizens (including when using the “green channel”): a fine of 20% of the excess amount for currency valuables; 30% of the value for ordinary goods; 300 tax-free minimum incomes (UAH 5,100) with or without confiscation for prohibited or restricted goods.",
+  "Ст. 472 МКУ": "Art. 472 CCU",
+  "недекларування товарів і транспортних засобів комерційного призначення: штраф від 50% до 100% вартості з конфіскацією або без такої.": "non-declaration of goods and commercial vehicles: a fine of 50% to 100% of their value with or without confiscation.",
+  "Ст. 483 МКУ": "Art. 483 CCU",
+  "переміщення з приховуванням від митного контролю (тайники, підроблені чи неправдиві документи, надання одним товарам вигляду інших): штраф від 50% до 100% вартості з конфіскацією товарів і транспорту зі сховищами (за повторне порушення протягом року — від 150% до 200% з конфіскацією).": "movement concealed from customs control (secret compartments, forged or false documents, disguising goods as others): a fine of 50% to 100% of the value with confiscation of the goods and vehicles with compartments (for a repeat offence within a year — 150% to 200% with confiscation).",
+  "Митний кодекс України (ст. 366, 371–380)": "Customs Code of Ukraine (Art. 366, 371–380, in Ukrainian)",
   "Постанова КМУ від 21.05.2012 № 434 (ввезення харчових продуктів)": "CMU Resolution of 21.05.2012 No. 434 (import of food products, in Ukrainian)",
   "Постанова КМУ від 23.05.2012 № 458 (ввезення лікарських засобів)": "CMU Resolution of 23.05.2012 No. 458 (import of medicinal products, in Ukrainian)",
   "Постанова КМУ від 27.02.2019 № 203 (переміщення валютних цінностей)": "CMU Resolution of 27.02.2019 No. 203 (movement of currency valuables, in Ukrainian)",
   "Постанова КМУ від 28.05.2012 № 468 (перелік заборонених до вивезення товарів)": "CMU Resolution of 28.05.2012 No. 468 (list of goods prohibited for export, in Ukrainian)",
   "Постанова КМУ від 21.05.2012 № 448 (дорогоцінні метали та культурні цінності)": "CMU Resolution of 21.05.2012 No. 448 (precious metals and cultural property, in Ukrainian)",
+  "Тимчасове ввезення авто (консульський облік)": "Temporary import of a car (consular registration)",
+  "Обов’язкове письмове декларування та письмове зобов’язання про зворотне вивезення на строк до 60 днів протягом календарного року без сплати митних платежів (абз. 5 ч. 4 ст. 380 МКУ). Потрібні документи, що підтверджують право власності та реєстрацію за кордоном (один легковий автомобіль коду 8703, крім 8703 10, та за умови ввезення разом із ним — один причіп коду 8716 10).": "Mandatory written declaration and written undertaking to re-export within up to 60 days per calendar year without paying customs duties (Art. 380(4), para. 5, Customs Code). Documents proving ownership and foreign registration are required (one passenger car of heading 8703, except 8703 10, and if imported together with it, one trailer of subheading 8716 10).",
   "Зброя та боєприпаси": "Weapons and ammunition",
   "Як отримати дозвіл на переміщення зброї (Дія)": "How to get a permit to move weapons (Diia, in Ukrainian)",
   "Готівка від 10 000 €": "Cash of €10,000 or more",
@@ -259,7 +273,7 @@ const DICT = {
   "Потрібні дозволи, ліцензії чи свідоцтва. Перелік кодів і документів публікує Держмитслужба: «Товари, щодо яких діють заборони й обмеження», з окремими переліками для вивезення.": "Permits, licences or certificates are required. The list of codes and documents is published by the State Customs Service: “Goods subject to bans and restrictions”, with separate lists for export.",
   "Червоний коридор": "Red channel",
   "Потрібне письмове декларування": "A written declaration is required",
-  "Ви можете обрати зелений коридор. Це ваше усне декларування: товари не підлягають письмовому декларуванню й оподаткуванню.": "You can choose the green channel. This is your oral declaration: the goods are not subject to written declaration or taxation.",
+  "Ви можете обрати зелений коридор. Початок проходження або проїзду цим каналом є декларуванням шляхом вчинення дій (ч. 5 ст. 366 МКУ): ваші товари не підлягають письмовому декларуванню й оподаткуванню, але ви зобов’язані дотримуватися правил їх переміщення.": "You can choose the green channel. Entering or driving through this channel constitutes declaration by conduct (Art. 366(5) CCU): your goods are not subject to written declaration or taxation, but you must comply with the rules for moving them.",
   "Чому червоний": "Why red",
   "Не допускається": "Not allowed",
   "Вимоги Держпродспоживслужби до переміщення тварин": "State Food Safety and Consumer Protection Service requirements for moving animals (in Ukrainian)",
@@ -328,7 +342,7 @@ render();
 
 // Самоперевірка меж (результат у консолі браузера)
 (function(){
-  const base = {air: false, lt24abroad: false, last: 'never', val: 0, kg: 0, adult: true, beer: 0, wine: 0, spirits: 0, cig: 0, cigar: 0, tob: 0, food: 'none', med: 'none', cash: 0, sec: 0, pet: false, other: false};
+  const base = {air: false, lt24abroad: false, last: 'never', val: 0, kg: 0, adult: true, beer: 0, wine: 0, spirits: 0, cig: 0, cigar: 0, tob: 0, food: 'none', med: 'none', cash: 0, sec: 0, carConsul: false, pet: false, other: false};
   const T = (n, o, exp) => console.assert(evaluate(Object.assign({}, base, o)).level === exp, 'FAIL: ' + n);
   T('порожньо', {}, 'green'); T('500 €', {val: 500}, 'green'); T('500,01 €', {val: 500.01}, 'red');
   T('50 кг', {kg: 50}, 'green'); T('50,1 кг', {kg: 50.1}, 'red');
@@ -338,6 +352,7 @@ render();
   T('готівка 9999,99', {cash: 9999.99}, 'green'); T('готівка 10000', {cash: 10000}, 'red');
   T('вино 2 л', {wine: 2}, 'green'); T('вино 2,1 л', {wine: 2.1}, 'red');
   T('алкоголь <24 год', {lt24abroad: true, beer: 1}, 'red'); T('до 18', {adult: false, beer: 1}, 'red');
+  T('тимчасове авто на консульському обліку', {carConsul: true}, 'red');
   T('вивіз 10000 €', {out: true, val: 10000}, 'green'); T('вивіз 10000,01 €', {out: true, val: 10000.01}, 'red');
   T('вивіз готівка 9999,99', {out: true, cash: 9999.99}, 'green'); T('вивіз готівка 10000', {out: true, cash: 10000}, 'red');
   T('вивіз золото', {out: true, metals: true}, 'red'); T('вивіз лише продукти до ЄС', {out: true, euFood: true}, 'green'); T('вивіз 400 €', {out: true, val: 400}, 'green'); T('вивіз алкоголь до 18', {out: true, alcOut: true, adult: false}, 'red');
