@@ -295,7 +295,8 @@ const DICT = {
   "Алкоголь, тютюн і товари: норми ЄС": "Alcohol, tobacco and goods: EU allowances",
   "При ввезенні в ЄС з країн поза Союзом (за матеріалами Польщі, Угорщини й Румунії) без мита й податків: товари до 300 € (сухопутний кордон) або 430 € (авіа й море); алкоголь (з 17 років): до 4 л вина, 16 л пива та 1 л міцних напоїв понад 22% або 2 л до 22% (можна комбінувати, сума часток не більше 100%); тютюн (з 17 років) на сухопутному кордоні: 40 сигарет, або 20 сигарил, або 10 сигар, або 50 г тютюну (у літаку: 200 / 100 / 50 / 250 г); пальне: стандартний бак і до 10 л у каністрі. Для мешканців прикордонної зони норми менші. Ввезення має бути разовим і не вказувати на торгівлю.": "When bringing goods into the EU from outside the Union (based on Polish, Hungarian and Romanian materials), duty and tax free: goods up to €300 (land border) or €430 (air and sea); alcohol (from age 17): up to 4 L of wine, 16 L of beer and 1 L of spirits over 22% or 2 L up to 22% (can be combined, the sum of the shares up to 100%); tobacco (from age 17) at a land border: 40 cigarettes, or 20 cigarillos, or 10 cigars, or 50 g of tobacco (by air: 200 / 100 / 50 / 250 g); fuel: the standard tank and up to 10 L in a canister. Residents of the border zone have lower allowances. Imports must be occasional and not suggest trade.",
   "До уваги в ЄС": "Good to know in the EU",
-  "Офіційні сторінки митних служб країн ЄС": "Official customs pages of EU countries"
+  "Офіційні сторінки митних служб країн ЄС": "Official customs pages of EU countries",
+  "Валюта, цінні папери, рослини, тварини, інше": "Cash and securities, plants, animals, other"
  },
  "sk": {
   "Який коридор обрати?": "Ktorý colný pruh si vybrať?",
@@ -448,7 +449,8 @@ const DICT = {
   "Алкоголь, тютюн і товари: норми ЄС": "Alkohol, tabak a tovar: limity EÚ",
   "При ввезенні в ЄС з країн поза Союзом (за матеріалами Польщі, Угорщини й Румунії) без мита й податків: товари до 300 € (сухопутний кордон) або 430 € (авіа й море); алкоголь (з 17 років): до 4 л вина, 16 л пива та 1 л міцних напоїв понад 22% або 2 л до 22% (можна комбінувати, сума часток не більше 100%); тютюн (з 17 років) на сухопутному кордоні: 40 сигарет, або 20 сигарил, або 10 сигар, або 50 г тютюну (у літаку: 200 / 100 / 50 / 250 г); пальне: стандартний бак і до 10 л у каністрі. Для мешканців прикордонної зони норми менші. Ввезення має бути разовим і не вказувати на торгівлю.": "Pri dovoze do EÚ z tretích krajín (podľa podkladov Poľska, Maďarska a Rumunska) bez cla a daní: tovar do 300 € (pozemná hranica) alebo 430 € (letecká a námorná doprava); alkohol (od 17 rokov): do 4 l vína, 16 l piva a 1 l liehovín nad 22 % alebo 2 l do 22 % (možno kombinovať, súčet podielov najviac 100 %); tabak (od 17 rokov) na pozemnej hranici: 40 cigariet alebo 20 cigariek alebo 10 cigár alebo 50 g tabaku (v lietadle: 200 / 100 / 50 / 250 g); pohonné látky: štandardná nádrž a do 10 l v kanistri. Pre obyvateľov pohraničného pásma platia nižšie limity. Dovoz musí byť príležitostný a nesmie mať obchodný charakter.",
   "До уваги в ЄС": "Užitočné informácie pre EÚ",
-  "Офіційні сторінки митних служб країн ЄС": "Oficiálne stránky colných správ krajín EÚ"
+  "Офіційні сторінки митних служб країн ЄС": "Oficiálne stránky colných správ krajín EÚ",
+  "Валюта, цінні папери, рослини, тварини, інше": "Hotovost' (mena), cenné papiere, rastliny, zvieratá, ine"
  },
  "ro": {
   "Який коридор обрати?": "Ce culoar vamal să aleg?",
@@ -601,7 +603,8 @@ const DICT = {
   "Алкоголь, тютюн і товари: норми ЄС": "Alcool, tutun și bunuri: limite UE",
   "При ввезенні в ЄС з країн поза Союзом (за матеріалами Польщі, Угорщини й Румунії) без мита й податків: товари до 300 € (сухопутний кордон) або 430 € (авіа й море); алкоголь (з 17 років): до 4 л вина, 16 л пива та 1 л міцних напоїв понад 22% або 2 л до 22% (можна комбінувати, сума часток не більше 100%); тютюн (з 17 років) на сухопутному кордоні: 40 сигарет, або 20 сигарил, або 10 сигар, або 50 г тютюну (у літаку: 200 / 100 / 50 / 250 г); пальне: стандартний бак і до 10 л у каністрі. Для мешканців прикордонної зони норми менші. Ввезення має бути разовим і не вказувати на торгівлю.": "La introducerea în UE din țări din afara Uniunii (conform datelor din Polonia, Ungaria și România), fără taxe vamale și TVA: bunuri până la 300 € (frontieră terestră) sau 430 € (aerian și maritim); alcool (de la 17 ani): până la 4 l de vin, 16 l de bere și 1 l de băuturi spirtoase peste 22% sau 2 l până la 22% (se pot combina, suma cotelor cel mult 100%); tutun (de la 17 ani) la frontiera terestră: 40 de țigarete sau 20 de țigări de foi sau 10 trabucuri sau 50 g de tutun (în avion: 200 / 100 / 50 / 250 g); carburant: rezervorul standard și până la 10 l într-o canistră. Pentru locuitorii zonei de frontieră limitele sunt mai mici. Introducerea trebuie să fie ocazională și să nu indice caracter comercial.",
   "До уваги в ЄС": "De reținut în UE",
-  "Офіційні сторінки митних служб країн ЄС": "Paginile oficiale ale autorităților vamale din țările UE"
+  "Офіційні сторінки митних служб країн ЄС": "Paginile oficiale ale autorităților vamale din țările UE",
+  "Валюта, цінні папери, рослини, тварини, інше": "Numerar (valută), valori mobiliare, plante, animale, altele"
  }
 };
 const LANGS = ['uk', 'en', 'sk', 'ro'];
