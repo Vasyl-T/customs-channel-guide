@@ -328,7 +328,7 @@ const DICT = {
   "Вага, кг": "Hmotnosť, kg",
   "Без алкоголю й тютюну, їжі та ліків: для них є окремі розділи нижче.": "Bez alkoholu, tabaku, potravín a liekov: pre ne sú samostatné časti nižšie.",
   "Алкоголь і тютюн": "Alkohol a tabak",
-  "Вам є 18 років?": "Máte aspoň 18 rokov?",
+  "Вам є 18 років?": "Máte viac ako 18 rokov?",
   "Везу алкоголь або тютюн": "Prevážam alkohol alebo tabak",
   "Пиво, л": "Pivo, l",
   "Вино, л": "Víno, l",
