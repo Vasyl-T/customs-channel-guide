@@ -302,7 +302,8 @@ const DICT = {
   "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Temporarily importing my own passenger car (and, if needed, a trailer) as a resident on temporary consular registration (for up to 60 days per year, for residents of Ukraine only)",
   "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Carrying restricted goods: wild animals, live plants, cultural property, precious metals, narcotic drugs, etc.)",
   "МКУ": "Customs Code",
-  "ПКУ": "Tax Code"
+  "ПКУ": "Tax Code",
+   "Зверніть увагу: початок проходження або проїзду «зеленим коридором» є декларуванням шляхом вчинення дій (ч. 5 ст. 366 Митного кодексу України) про відсутність товарів, що підлягають письмовому декларуванню, оподаткуванню чи обмеженням. Недекларування тягне за собою адміністративну відповідальність (ст. 471 Митного кодексу України): штраф 20% від суми перевищення валюти, 30% вартості незадекларованих товарів або 300 неоподатковуваних мінімумів доходів громадян (5 100 грн) з можливою конфіскацією для товарів під заборонами чи обмеженнями.": "Please note: Entering or driving through the “green channel” constitutes a customs declaration by conduct (Article 366(5) of the Customs Code of Ukraine) confirming that you are not carrying any goods subject to written declaration, taxation, or restrictions. Failure to declare entails administrative liability (Article 471 of the Customs Code of Ukraine): a fine of 20% of the excess currency amount, 30% of the value of undeclared goods, or 300 tax-free minimum personal incomes (UAH 5,100), with possible confiscation of goods subject to prohibitions or restrictions."
  },
  "sk": {
   "Який коридор обрати?": "Ktorý colný pruh si vybrať?",
@@ -461,7 +462,8 @@ const DICT = {
   "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Dočasne dovážam vlastné osobné auto (a v prípade potreby príves) ako rezident na dočasnej konzulárnej evidencii (na dobu najviac 60 dní v roku, len pre rezidentov Ukrajiny)",
   "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Mám tovar s obmedzeniami: voľne žijúce zvieratá, živé rastliny, kultúrne statky, drahé kovy, omamné látky a iné",
   "МКУ": "CZU",
-  "ПКУ": "DZU"
+  "ПКУ": "DZU",
+   "Зверніть увагу: початок проходження або проїзду «зеленим коридором» є декларуванням шляхом вчинення дій (ч. 5 ст. 366 Митного кодексу України) про відсутність товарів, що підлягають письмовому декларуванню, оподаткуванню чи обмеженням. Недекларування тягне за собою адміністративну відповідальність (ст. 471 Митного кодексу України): штраф 20% від суми перевищення валюти, 30% вартості незадекларованих товарів або 300 неоподатковуваних мінімумів доходів громадян (5 100 грн) з можливою конфіскацією для товарів під заборонами чи обмеженнями.": "Vstup alebo vjazd do „zeleného koridoru“ sa považuje za colné vyhlásenie uskutočnené konaním (ods. 5 § 366 Colného zákonníka Ukrajiny) o tom, že neprepravujete tovar podliehajúci písomnému vyhláseniu, zdaneniu alebo obmedzeniam. Neprihlásenie tovaru vedie k administratívnej zodpovednosti (§ 471 Colného zákonníka Ukrajiny): pokuta vo výške 20 % zo sumy prekročenia meny, 30 % z hodnoty neprihláseného tovaru alebo 300 nezdaniteľných miním príjmu občanov (5 100 UAH) s možným prepadnutím tovaru, na ktorý sa vzťahujú zákazy alebo obmedzenia."
  },
  "ro": {
     "Який коридор обрати?": "Ce culoar vamal să aleg?",
@@ -620,7 +622,8 @@ const DICT = {
     "Тимчасово ввожу власний легковий автомобіль (і за потреби причіп) як резидент на тимчасовому консульському обліку (на строк до 60 днів протягом року)": "Introduc temporar autoturismul propriu (și, dacă este cazul, o remorcă) în calitate de persoană aflată în evidența consulară temporară (pe o perioadă de până la 60 de zile pe an, doar pentru rezidenții Ucrainei)",
     "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Transport bunuri supuse restricțiilor: animale sălbatice, plante vii, bunuri culturale, metale prețioase, stupefiante și altele",
     "МКУ": "CVU",
-    "ПКУ": "CFU"
+    "ПКУ": "CFU",
+    "Зверніть увагу: початок проходження або проїзду «зеленим коридором» є декларуванням шляхом вчинення дій (ч. 5 ст. 366 Митного кодексу України) про відсутність товарів, що підлягають письмовому декларуванню, оподаткуванню чи обмеженням. Недекларування тягне за собою адміністративну відповідальність (ст. 471 Митного кодексу України): штраф 20% від суми перевищення валюти, 30% вартості незадекларованих товарів або 300 неоподатковуваних мінімумів доходів громадян (5 100 грн) з можливою конфіскацією для товарів під заборонами чи обмеженнями.": "Atenție: Intrarea sau trecerea prin „coridorul verde” constituie o declarație vamală prin acțiune (art. 366 alin. (5) din Codul Vamal al Ucrainei) privind lipsa mărfurilor supuse declarării în scris, impozitării sau restricțiilor. Nedeclararea atrage răspunderea administrativă (art. 471 din Codul Vamal al Ucrainei): amendă de 20% din suma valutei care depășește limita, 30% din valoarea mărfurilor nedeclarate sau 300 de venituri minime neimpozabile (5 100 UAH), cu posibila confiscare a mărfurilor supuse interdicțiilor sau restricțiilor."
   },
   "hu": {
     "Який коридор обрати?": "Melyik folyosót válasszam?",
@@ -780,7 +783,8 @@ const DICT = {
     "Є товари з обмеженнями: дикі тварини, живі рослини, культурні цінності, дорогоцінні метали, наркотичні засоби та інші": "Korlátozás alá eső áruim vannak: vadon élő állatok, élő növények, kulturális javak, nemesfémek, kábítószerek stb.",
     "МКУ": "Vámkódex",
     "ПКУ": "Adókódex",
-    "неоподатковуваних мінімумів доходів громадян": "Ukrajnai adómentes minimumjövedelem"
+    "неоподатковуваних мінімумів доходів громадян": "Ukrajnai adómentes minimumjövedelem",
+    "Зверніть увагу: початок проходження або проїзду «зеленим коридором» є декларуванням шляхом вчинення дій (ч. 5 ст. 366 Митного кодексу України) про відсутність товарів, що підлягають письмовому декларуванню, оподаткуванню чи обмеженням. Недекларування тягне за собою адміністративну відповідальність (ст. 471 Митного кодексу України): штраф 20% від суми перевищення валюти, 30% вартості незадекларованих товарів або 300 неоподатковуваних мінімумів доходів громадян (5 100 грн) з можливою конфіскацією для товарів під заборонами чи обмеженнями.": "Atenție: Intrarea sau trecerea prin „coridorul verde” constituie o declarație vamală prin acțiune (art. 366 alin. (5) din Codul Vamal al Ucrainei) privind lipsa mărfurilor supuse declarării în scris, impozitării sau restricțiilor. Nedeclararea atrage răspunderea administrativă (art. 471 din Codul Vamal al Ucrainei): amendă de 20% din suma valutei care depășește limita, 30% din valoarea mărfurilor nedeclarate sau 300 de venituri minime neimpozabile (5 100 UAH), cu posibila confiscare a mărfurilor supuse interdicțiilor sau restricțiilor."
   },
   "pl": {
     "Який коридор обрати?": "Który pas wybrać?",
